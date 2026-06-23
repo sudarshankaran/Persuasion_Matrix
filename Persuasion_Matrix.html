@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persuasion Matrix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-a: #2b6cb0;
+            --primary-b: #c53030;
+            --bg-body: #f1f5f9;
+            --bg-panel: #e2e8f0;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-color: #cbd5e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+            color: var(--text-main);
+        }
+
+        .tagline {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin: 0;
+            font-style: italic;
+        }
+
+        .top-controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-export { background: #4a5568; color: white; }
+        .btn-import { background: #4a5568; color: white; }
+        .btn-reset { background: #e53e3e; color: white; }
+        
+        .btn-add-a { background: var(--primary-a); color: white; width: 100%; margin-bottom: 15px; padding: 12px; font-size: 16px; justify-content: center;}
+        .btn-add-b { background: var(--primary-b); color: white; width: 100%; margin-bottom: 15px; padding: 12px; font-size: 16px; justify-content: center;}
+
+        /* Persuasion Meter */
+        .meter-wrapper {
+            max-width: 1000px;
+            margin: 0 auto 30px auto;
+        }
+        
+        .meter-container {
+            display: flex;
+            height: 40px;
+            background: #cbd5e0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .meter-bar {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            transition: width 0.4s ease-in-out;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .meter-a {
+            background: var(--primary-a);
+            justify-content: flex-start;
+            padding-left: 20px;
+            width: 50%;
+        }
+
+        .meter-b {
+            background: var(--primary-b);
+            justify-content: flex-end;
+            padding-right: 20px;
+            width: 50%;
+        }
+
+        /* Layout Grid */
+        .main-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .main-grid {
+                flex-direction: row;
+            }
+        }
+
+        .panel {
+            flex: 1;
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .side-a-title { color: var(--primary-a); }
+        .side-b-title { color: var(--primary-b); }
+        
+        .score-badge {
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-a { border-left: 6px solid var(--primary-a); }
+        .card-b { border-left: 6px solid var(--primary-b); }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover { color: var(--primary-b); }
+
+        .input-group { margin-bottom: 15px; }
+        
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .input-group input[type="text"], 
+        .input-group textarea,
+        .rebuttal-active select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input[type="text"]:focus, 
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #4a5568;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            height: 70px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4a5568;
+            cursor: pointer;
+        }
+        
+        .card-a .slider-row input[type="range"]::-webkit-slider-thumb { background: var(--primary-a); }
+        .card-b .slider-row input[type="range"]::-webkit-slider-thumb { background: var(--primary-b); }
+
+        .val-badge {
+            font-weight: 700;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .score-display {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: right;
+            margin-top: 15px;
+            color: var(--text-main);
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Rebuttal System */
+        .rebuttal-section {
+            margin-top: 15px;
+        }
+
+        .rebuttal-active {
+            background: #fff5f5;
+            border: 1px solid #fc8181;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        
+        .card-b .rebuttal-active {
+            background: #ebf8ff;
+            border: 1px solid #63b3ed;
+        }
+
+        .deducted {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            margin-right: 6px;
+            font-size: 13px;
+        }
+
+        .effective-val {
+            color: var(--primary-b);
+            font-weight: bold;
+        }
+        .card-b .effective-val { color: var(--primary-a); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--text-main);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Persuasion Matrix &ndash; Weighted Argument Scorecard</h1>
+        <p class="tagline">software by sudarshan karan</p>
+        
+        <div class="top-controls">
+            <button class="btn btn-export" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Export JSON</button>
+            <button class="btn btn-import" onclick="triggerImport()"><i class="fa-solid fa-upload"></i> Import JSON</button>
+            <button class="btn btn-reset" onclick="resetMatrix()"><i class="fa-solid fa-trash-can"></i> Reset All</button>
+            <input type="file" id="import-file" style="display:none" accept=".json" onchange="importJSON(event)">
+        </div>
+    </header>
+
+    <div class="meter-wrapper">
+        <div class="meter-container">
+            <div id="meter-a-bar" class="meter-bar meter-a">Side A - 50%</div>
+            <div id="meter-b-bar" class="meter-bar meter-b">50% - Side B</div>
+        </div>
+    </div>
+
+    <main class="main-grid">
+        <!-- Side A -->
+        <div class="panel">
+            <h2 class="side-a-title">Side A (Plaintiff) <span class="score-badge" id="score-a">0.0</span></h2>
+            <button class="btn btn-add-a" onclick="addArgument('A')"><i class="fa-solid fa-plus"></i> Add Argument</button>
+            <div id="container-a"></div>
+        </div>
+
+        <!-- Side B -->
+        <div class="panel">
+            <h2 class="side-b-title">Side B (Defendant) <span class="score-badge" id="score-b">0.0</span></h2>
+            <button class="btn btn-add-b" onclick="addArgument('B')"><i class="fa-solid fa-plus"></i> Add Argument</button>
+            <div id="container-b"></div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Action completed successfully.</div>
+
+    <script>
+        // Data State
+        let state = {
+            arguments: {}
+        };
+
+        // Utility: Generate Random ID
+        function generateId() { 
+            return Math.random().toString(36).substr(2, 9); 
+        }
+
+        // Initialize App
+        window.onload = () => {
+            addArgument('A', true);
+            addArgument('B', true);
+            render();
+        };
+
+        // Core Actions
+        function addArgument(side, noRender = false) {
+            const id = generateId();
+            state.arguments[id] = { 
+                id, 
+                side, 
+                title: '', 
+                weight: 5, 
+                evidence: 5, 
+                notes: '', 
+                rebutting: null 
+            };
+            if (!noRender) {
+                render();
+                showToast(`Argument added to Side ${side}`);
+            }
+        }
+
+        function deleteArgument(id) {
+            if (!confirm("Are you sure you want to delete this argument?")) return;
+            
+            delete state.arguments[id];
+            
+            // Cleanup any rebuttals pointing to the deleted argument
+            for (let k in state.arguments) {
+                if (state.arguments[k].rebutting && state.arguments[k].rebutting.targetId === id) {
+                    state.arguments[k].rebutting.targetId = '';
+                }
+            }
+            
+            render();
+            showToast("Argument deleted");
+        }
+
+        function addRebuttal(id) {
+            state.arguments[id].rebutting = { targetId: '', effectiveness: 25 };
+            render();
+        }
+
+        function removeRebuttal(id) {
+            state.arguments[id].rebutting = null;
+            render();
+        }
+
+        // Input Handlers (prevent full re-render to keep focus)
+        function handleText(id, field, value) {
+            state.arguments[id][field] = value;
+            // Note: Titles aren't updated in dropdowns dynamically until next full render, which is fine.
+        }
+
+        function handleSlider(id, field, value) {
+            state.arguments[id][field] = Number(value);
+            document.getElementById(`${field}-val-${id}`).innerText = value;
+            updateDynamicValues();
+        }
+
+        function updateRebuttalTarget(id, targetId) {
+            state.arguments[id].rebutting.targetId = targetId;
+            updateDynamicValues();
+        }
+
+        function updateRebuttalSlider(id, value) {
+            state.arguments[id].rebutting.effectiveness = Number(value);
+            document.getElementById(`reb-val-${id}`).innerText = value + '%';
+            updateDynamicValues();
+        }
+
+        // Render entire UI
+        function render() {
+            const containerA = document.getElementById('container-a');
+            const containerB = document.getElementById('container-b');
+            containerA.innerHTML = '';
+            containerB.innerHTML = '';
+
+            // Generate options for dropdowns
+            let targetOptionsA = '';
+            let targetOptionsB = '';
+            
+            Object.values(state.arguments).forEach(arg => {
+                let displayTitle = arg.title.trim() || 'Untitled Argument';
+                if(arg.side === 'A') targetOptionsA += `<option value="${arg.id}">${displayTitle}</option>`;
+                if(arg.side === 'B') targetOptionsB += `<option value="${arg.id}">${displayTitle}</option>`;
+            });
+
+            // Build DOM cards
+            Object.values(state.arguments).forEach(arg => {
+                const card = document.createElement('div');
+                card.className = `card card-${arg.side.toLowerCase()}`;
+                card.id = `card-${arg.id}`;
+
+                let rebutHTML = '';
+                if (!arg.rebutting) {
+                    rebutHTML = `<button class="btn btn-export" style="padding: 6px 12px; font-size: 13px;" onclick="addRebuttal('${arg.id}')"><i class="fa-solid fa-bolt"></i> Rebut an Opposing Argument</button>`;
+                } else {
+                    let options = arg.side === 'A' ? targetOptionsB : targetOptionsA;
+                    rebutHTML = `
+                    <div class="rebuttal-active">
+                        <label style="font-size:12px; font-weight:700; color:var(--text-main); margin-bottom: 8px; display:block;">
+                            <i class="fa-solid fa-bolt"></i> Rebutting Opposing Argument:
+                        </label>
+                        <select onchange="updateRebuttalTarget('${arg.id}', this.value)">
+                            <option value="">-- Select Target Argument --</option>
+                            ${options}
+                        </select>
+                        <div class="input-group" style="margin-top:15px; margin-bottom:5px;">
+                            <label>Rebuttal Effectiveness: <span id="reb-val-${arg.id}" class="val-badge" style="float:right">${arg.rebutting.effectiveness}%</span></label>
+                            <div class="slider-row">
+                                <input type="range" min="0" max="50" value="${arg.rebutting.effectiveness}" oninput="updateRebuttalSlider('${arg.id}', this.value)">
+                            </div>
+                        </div>
+                        <button class="btn btn-reset" style="margin-top:10px; width:100%; padding: 8px;" onclick="removeRebuttal('${arg.id}')"><i class="fa-solid fa-xmark"></i> Remove Rebuttal</button>
+                    </div>`;
+                }
+
+                // Restore selected option
+                if (arg.rebutting && arg.rebutting.targetId) {
+                    rebutHTML = rebutHTML.replace(`value="${arg.rebutting.targetId}"`, `value="${arg.rebutting.targetId}" selected`);
+                }
+
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteArgument('${arg.id}')" title="Delete Argument"><i class="fa-solid fa-trash"></i></button>
+                    
+                    <div class="input-group">
+                        <label>Argument Title</label>
+                        <input type="text" placeholder="e.g., Breach of Fiduciary Duty" value="${arg.title}" oninput="handleText('${arg.id}', 'title', this.value)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Legal Weight (1-10) <span id="weight-val-${arg.id}" class="val-badge" style="float:right">${arg.weight}</span></label>
+                        <div class="slider-row">
+                            <input type="range" min="1" max="10" value="${arg.weight}" oninput="handleSlider('${arg.id}', 'weight', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Evidence Strength (1-10) <span id="evidence-label-${arg.id}" class="val-badge" style="float:right">${arg.evidence}</span></label>
+                        <div class="slider-row">
+                            <input type="range" min="1" max="10" value="${arg.evidence}" oninput="handleSlider('${arg.id}', 'evidence', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <textarea placeholder="Supporting Notes / Precedent / Exhibits..." oninput="handleText('${arg.id}', 'notes', this.value)">${arg.notes}</textarea>
+                    </div>
+                    
+                    <div class="rebuttal-section">
+                        ${rebutHTML}
+                    </div>
+                    
+                    <div class="score-display">
+                        Impact Score: <span id="score-val-${arg.id}">0.0</span>
+                    </div>
+                `;
+
+                if(arg.side === 'A') containerA.appendChild(card);
+                else containerB.appendChild(card);
+            });
+
+            updateDynamicValues();
+        }
+
+        // Calculate and Update Scores/Meters dynamically
+        function updateDynamicValues() {
+            // 1. Calculate Deductions
+            let deductions = {};
+            for (let id in state.arguments) deductions[id] = 0;
+
+            for (let id in state.arguments) {
+                let arg = state.arguments[id];
+                if (arg.rebutting && arg.rebutting.targetId && state.arguments[arg.rebutting.targetId]) {
+                    deductions[arg.rebutting.targetId] += arg.rebutting.effectiveness;
+                }
+            }
+
+            let totalA = 0;
+            let totalB = 0;
+
+            // 2. Apply Deductions & Update Score Visuals
+            for (let id in state.arguments) {
+                let arg = state.arguments[id];
+                let ded = Math.min(100, deductions[id]); // Cap max deduction at 100%
+                let effEvidence = arg.evidence * (1 - ded / 100);
+                let impact = arg.weight * effEvidence;
+
+                // Visual updates
+                let evLabel = document.getElementById(`evidence-label-${id}`);
+                if (evLabel) {
+                    if (ded > 0) {
+                        evLabel.innerHTML = `<span class="deducted">${arg.evidence}</span> <span class="effective-val">${effEvidence.toFixed(1)}</span>`;
+                    } else {
+                        evLabel.innerHTML = arg.evidence;
+                    }
+                }
+
+                let scoreLabel = document.getElementById(`score-val-${id}`);
+                if (scoreLabel) scoreLabel.innerText = impact.toFixed(1);
+
+                if (arg.side === 'A') totalA += impact;
+                else totalB += impact;
+            }
+
+            // 3. Update Panel Totals
+            document.getElementById('score-a').innerText = totalA.toFixed(1);
+            document.getElementById('score-b').innerText = totalB.toFixed(1);
+
+            // 4. Update Persuasion Meter
+            let total = totalA + totalB;
+            let pctA = total === 0 ? 50 : (totalA / total * 100);
+            let pctB = total === 0 ? 50 : (totalB / total * 100);
+
+            let meterA = document.getElementById('meter-a-bar');
+            let meterB = document.getElementById('meter-b-bar');
+
+            meterA.style.width = pctA + '%';
+            meterA.innerText = pctA > 8 ? `Side A - ${pctA.toFixed(1)}%` : '';
+            
+            meterB.style.width = pctB + '%';
+            meterB.innerText = pctB > 8 ? `${pctB.toFixed(1)}% - Side B` : '';
+        }
+
+        // Import / Export / Reset
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "persuasion_matrix.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            showToast("Scorecard exported successfully!");
+        }
+
+        function triggerImport() {
+            document.getElementById('import-file').click();
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedState = JSON.parse(e.target.result);
+                    if (importedState && importedState.arguments) {
+                        state = importedState;
+                        render();
+                        showToast("Scorecard imported successfully!");
+                    } else {
+                        alert("Invalid file format");
+                    }
+                } catch (err) {
+                    alert("Error reading file.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        function resetMatrix() {
+            if (confirm("Are you sure you want to completely clear the scorecard?")) {
+                state = { arguments: {} };
+                addArgument('A', true);
+                addArgument('B', true);
+                render();
+                showToast("Matrix reset completely.");
+            }
+        }
+
+        // Toast Notification System
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
